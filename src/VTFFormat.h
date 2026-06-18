@@ -41,9 +41,10 @@ extern "C" {
 #endif
 
 // VTF version numbers (current version is 7.5)
+// Strata has 7.6.
 //---------------------------------------------
 #define VTF_MAJOR_VERSION					7		//!< VTF major version number
-#define VTF_MINOR_VERSION					5		//!< VTF minor version number
+#define VTF_MINOR_VERSION					6		//!< VTF minor version number
 #define VTF_MINOR_VERSION_DEFAULT			3
 
 #define VTF_MINOR_VERSION_MIN_SPHERE_MAP	1
@@ -98,8 +99,9 @@ typedef enum tagVTFImageFormat
 	IMAGE_FORMAT_NV_NULL,
 	IMAGE_FORMAT_ATI2N,						
 	IMAGE_FORMAT_ATI1N,
-	/*
-	XBox:
+
+        /*
+        //XBox:
 	IMAGE_FORMAT_X360_DST16,
 	IMAGE_FORMAT_X360_DST24,
 	IMAGE_FORMAT_X360_DST24F,
@@ -115,7 +117,14 @@ typedef enum tagVTFImageFormat
 	IMAGE_FORMAT_LINEAR_RGBA16161616,		//!<  = Red, Green, Blue, Alpha signed with mantissa - 64 bpp
 	IMAGE_FORMAT_LE_BGRX8888,				//!<  = Blue, Green, Red, Unused - 32 bpp
 	IMAGE_FORMAT_LE_BGRA8888,				//!<  = Blue, Green, Red, Alpha - 32 bpp
-	*/
+        */
+        //gap between 39 to 54
+        IMAGE_FORMAT_DXT1_RUNTIME =54,
+        IMAGE_FORMAT_DXT5_RUNTIME,
+        //gap between 56 to 69
+        IMAGE_FORMAT_R8=69,
+        IMAGE_FORMAT_BC7,
+        IMAGE_FORMAT_BC6H,
 	IMAGE_FORMAT_COUNT,
 	IMAGE_FORMAT_NONE = -1
 } VTFImageFormat;
@@ -321,7 +330,9 @@ typedef enum tagVTFResourceEntryType
 	VTF_RSRC_CRC = MAKE_VTF_RSRC_IDF('C', 'R', 'C', RSRCF_HAS_NO_DATA_CHUNK),
 	VTF_RSRC_TEXTURE_LOD_SETTINGS = MAKE_VTF_RSRC_IDF('L', 'O', 'D', RSRCF_HAS_NO_DATA_CHUNK),
 	VTF_RSRC_TEXTURE_SETTINGS_EX = MAKE_VTF_RSRC_IDF('T', 'S', 'O', RSRCF_HAS_NO_DATA_CHUNK),
-	VTF_RSRC_KEY_VALUE_DATA = MAKE_VTF_RSRC_ID('K', 'V', 'D'),
+        VTF_RSRC_KEY_VALUE_DATA = MAKE_VTF_RSRC_ID('K', 'V', 'D'),
+        VTF_RSRC_AUX_COMPRESSION_INFO = MAKE_VTF_RSRC_ID('A','X','C'),
+        VTF_RSRC_HOTSPOT_REGIONS = MAKE_VTF_RSRC_ID('+',0,0),
 	VTF_RSRC_MAX_DICTIONARY_ENTRIES = 32
 } VTFResourceEntryType;
 
@@ -499,6 +510,68 @@ struct SVTFHeader : public SVTFHeader_74_A
 	SVTFResource		Resources[VTF_RSRC_MAX_DICTIONARY_ENTRIES];
 	SVTFResourceData	Data[VTF_RSRC_MAX_DICTIONARY_ENTRIES];
 };
+
+
+
+//! VTFHeader_76 struct.
+/*!
+
+     The complete header for v7.6 of the VTF file format.
+*/
+struct SVTFHeader_76 : public SVTFHeader_75
+{
+
+};
+
+//! VTFHeader_76_A struct.
+/*!
+
+     The complete header for v7.6 of the VTF file format aligned to 16 bytes.
+*/
+struct VTFLIB_ALIGN16 SVTFHeader_76_A : public SVTFHeader_76 {};
+
+
+typedef struct tagSVTFAuxCompressionInfoResourcev1
+{
+    vlUInt CompressionStrength;
+    //vlUInt CompressedSizes[1];// should be mipcount*framecount*facecount
+} SVTFAuxCompressionInfoResourcev1;
+
+typedef enum tagSVTFAXCCompressionMethod {
+    //same as minizip's with one expecion.
+    METHOD_DEFLATE_LEGACY =0,
+    METHOD_DEFLATE=8,
+    METHOD_ZSTD = 93
+} SVTFAXCCompressionMethod;
+
+typedef struct tagSVTFAuxCompressionInfoResourcev2
+{
+    vlUShort CompressionStrength;
+    vlUShort CompressionMethod;
+    //vlUInt CompressedSizes[1];// should be mipcount*framecount*facecount
+} SVTFAuxCompressionInfoResourcev2;
+
+
+typedef enum tagSVTFHotspotRectFlags {
+    EnableRotation = 0x1,
+    EnableReflection = 0x2,
+    AltGroup = 0x4,
+} SVTFHotSpotRectFlags;
+
+typedef struct tagSVTFHotspotHeaderResource {
+    vlByte Version;
+    vlByte Flags;
+    vlUShort RectCount;
+} SVTFHotspotHeaderResource;
+
+typedef struct tagSVTFHotspotRectSubresource {
+    vlByte Flags;
+    vlUShort MinX;
+    vlUShort MinY;
+    vlUShort MaxX;
+    vlUShort MaxY;
+} SVTFHotspotRectSubresource;
+
 
 #endif
 
