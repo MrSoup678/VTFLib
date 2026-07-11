@@ -118,10 +118,7 @@ typedef enum tagVTFImageFormat
 	IMAGE_FORMAT_LE_BGRX8888,				//!<  = Blue, Green, Red, Unused - 32 bpp
 	IMAGE_FORMAT_LE_BGRA8888,				//!<  = Blue, Green, Red, Alpha - 32 bpp
         */
-        //gap between 39 to 54
-        IMAGE_FORMAT_DXT1_RUNTIME =54,
-        IMAGE_FORMAT_DXT5_RUNTIME,
-        //gap between 56 to 69
+        //gap between 39 to 69
         IMAGE_FORMAT_R8=69,
         IMAGE_FORMAT_BC7,
         IMAGE_FORMAT_BC6H,
