@@ -20,12 +20,19 @@ http://cgit.freedesktop.org/~mareko/libtxc_dxtn/" ON)
 
 option(BUILD_DOCS "Build doxygen documentation" OFF)
 
-if(USE_NVDXT AND USE_LIBTXC_DXTN)
-	message(FATAL_ERROR "Cannot use both options USE_NVDXT and USE_LIBTXC_DXTN at once.")
-endif()
+
+set(S3TC_VENDOR "TXC_DXTN" CACHE STRING "VTF creation requires a S3TC implementation.
+The following implementations are supported:
+-NONE: No S3TC implementation.
+-NVDXT: http://developer.nvidia.com/object/dds_utilities_legacy.html
+-TXC_DXTN: http://cgit.freedesktop.org/~mareko/libtxc_dxtn/
+-BCDEC: https://github.com/iOrange/bcdec")
+set_property(CACHE S3TC_VENDOR PROPERTY STRINGS NONE NVDXT TCX_DXTN BCDEC)
+
+
 
 # ---- dependencies -----------------------------------------------------------
-if(USE_LIBTXC_DXTN)
+if("${S3TC_VENDOR}" STREQUAL "TXC_DXTN")
 	find_path(GL_INCLUDE_DIR GL/gl.h)
 	find_library(LIBTXC_DXTN_LIBRARY txc_dxtn)
 
@@ -55,7 +62,7 @@ elseif(CMAKE_COMPILER_IS_GNUCC OR CMAKE_COMPILER_IS_GNUCXX)
 	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -Wall -Wextra -pedantic -Werror -O3")
 endif()
 
-if(USE_NVDXT AND ${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
+if(("${S3TC_VENDOR}" STREQUAL "NVDXT") AND ${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
 	add_definitions(-DUSE_NVDXT)
 	# TODO: libraries?
 endif()
@@ -66,6 +73,12 @@ if(NOT(${CMAKE_SYSTEM_NAME} STREQUAL "Windows"))
 	add_definitions(${VTFLIB_PC_CFLAGS})
 endif()
 
+
+
+if("${S3TC_VENDOR}" STREQUAL "BCDEC")
+	add_definitions(-DUSE_BCDEC)
+	# TODO: libraries?
+endif()
 # compiling the library now:
 add_definitions(-DVTFLIB_EXPORTS)
 

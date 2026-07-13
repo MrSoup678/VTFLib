@@ -64,6 +64,11 @@ else()
 	add_subdirectory(unix)
 endif()
 
+if("${S3TC_VENDOR}" STREQUAL "BCDEC")
+set(vtflib_SRCS "${vtflib_SRCS}" bcdec.cpp)
+set(vtflib_HDRS "${vtflib_HDRS}" bcdec.h)
+endif()
+
 add_compiler_export_flags()
 add_library(${VTFLIB_NAME} SHARED
 	${vtflib_SRCS}
@@ -72,7 +77,7 @@ add_library(${VTFLIB_NAME} SHARED
 	)
 #"${CMAKE_CURRENT_BINARY_DIR}/Resource.rc"
 
-if(USE_LIBTXC_DXTN)
+if("${S3TC_VENDOR}" STREQUAL "TXC_DXTN")
 	target_link_libraries(${VTFLIB_NAME} ${LIBTXC_DXTN_LIBRARY})
 endif()
 
